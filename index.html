@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My Blog</title>
+<link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.2/marked.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.1.6/purify.min.js"></script>
+<style>
+:root{color-scheme:dark;--bg:#1b1e24;--panel:#242830;--line:#363c47;--text:#d6d1c4;--dim:#9b9a94;--accent:#9cc3a5}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:clamp(14px,1.05vw,18px)/1.65 Literata,Georgia,serif}
+[hidden]{display:none!important}
+nav{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:12px clamp(8px,2vw,20px);border-bottom:1px solid var(--line)}
+nav strong{margin-right:auto;cursor:pointer}
+main{width:min(700px,100%);margin:0 auto;padding:32px clamp(12px,4vw,20px)}
+button,input,.btn{font:inherit;font-size:15px;border-radius:6px;border:1px solid var(--line);background:var(--panel);color:var(--text);padding:8px 14px}
+button,.btn{cursor:pointer}
+.primary{background:var(--accent);color:#14201a;border-color:var(--accent)}
+:focus-visible,.btn:focus-within{outline:2px solid var(--accent);outline-offset:2px}
+input{width:100%;margin-bottom:12px}
+#login{width:min(380px,100%);margin:8vh auto;padding:0 clamp(12px,4vw,20px)}
+.post{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:16px 0;font-size:21px;overflow-wrap:anywhere}
+.post:hover{color:var(--accent)}
+small,.dim{color:var(--dim);font-size:14px}
+h1{font-size:clamp(22px,5vw,30px);line-height:1.3;overflow-wrap:anywhere}
+.text{white-space:pre-wrap;overflow-wrap:anywhere}
+a{color:var(--accent)}
+pre{overflow-x:auto;background:var(--panel);padding:12px;border-radius:6px}
+img{max-width:100%}
+iframe{width:100%;height:80vh;border:1px solid var(--line)}
+:root[data-theme=sepia]{--bg:#26211b;--panel:#302a22;--line:#473e32;--text:#dccdb4;--dim:#a8997f;--accent:#d9b477}
+:root[data-theme=forest]{--bg:#18211d;--panel:#202b26;--line:#33433a;--text:#cfd8cc;--dim:#93a296;--accent:#a8c98b}
+:root[data-theme=paper]{color-scheme:light;--bg:#f3ecdc;--panel:#e9e0cb;--line:#d3c7ab;--text:#3b3428;--dim:#6f6654;--accent:#3f6b50}
+:root[data-theme=paper] .primary{color:#fff}
+#menu{position:relative}
+#menu summary{list-style:none}
+#menu>div{position:absolute;right:0;top:110%;z-index:1;display:grid;gap:8px;width:220px;padding:12px;background:var(--bg);border:1px solid var(--line);border-radius:6px;text-align:center}
+#themeMenu{display:grid;gap:8px}
+#themeMenu summary{cursor:pointer;border:1px solid var(--line);border-radius:6px;padding:8px 14px;background:var(--panel)}
+#themeOptions{display:grid;gap:8px;margin-top:8px}
+[aria-pressed=true]{border-color:var(--accent)}
+#status{color:var(--accent);min-height:1.5em;font-size:15px}
+@media (max-width:600px){
+  nav{gap:8px}
+  nav strong{flex-basis:100%;margin-right:0}
+  nav button,.btn,nav summary{font-size:14px}
+  button,input,.btn{max-width:100%}
+  main{padding:20px 12px}
+  .post{font-size:clamp(16px,4.5vw,21px);line-height:1.45}
+  #menu>div{right:auto;left:0;width:min(220px,calc(100vw - 24px))}
+  #status{font-size:13px}
+}
+@media (max-width:280px){
+  body{font-size:14px}
+  nav{padding:8px}
+  nav strong{font-size:18px}
+  nav button,.btn,nav summary{font-size:13px;padding:6px 8px}
+  main,#login{padding-left:8px;padding-right:8px}
+  h1{font-size:21px}
+  .post{font-size:16px}
+}
+</style>
+</head>
+<body>
+
+<section id="login">
+  <h1>Log in</h1>
+  <input id="user" placeholder="Username" aria-label="Username" autocomplete="username">
+  <input id="pass" type="password" placeholder="Password" aria-label="Password" autocomplete="current-password">
+  <button class="primary" id="loginBtn">Log in</button>
+  <button id="guestBtn">Read as guest</button>
+  <p id="loginMsg" role="alert"></p>
+</section>
+
+<div id="app" hidden>
+  <nav>
+    <strong id="home" tabindex="0">My Blog</strong>
+    <button id="homeBtn">Home</button>
+    <details id="menu">
+      <summary class="btn">Settings</summary>
+      <div>
+        <label class="btn primary" id="uploadBtn" tabindex="0">Upload<input type="file" id="file" multiple hidden></label>
+        <small id="uploadHint">Log in as admin to upload.</small>
+        <details id="themeMenu">
+          <summary>Theme</summary>
+          <div id="themeOptions">
+            <button data-set="">Slate</button>
+            <button data-set="sepia">Sepia</button>
+            <button data-set="forest">Forest</button>
+            <button data-set="paper">Paper</button>
+          </div>
+        </details>
+        <button class="dummy">Button 1</button>
+        <button class="dummy">Button 2</button>
+        <button id="logout">Log out</button>
+      </div>
+    </details>
+  </nav>
+  <main>
+    <div id="status" role="status"></div>
+    <div id="view"></div>
+  </main>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+let blobUrl = '';
+const titleOf = name => name.replace(/\.[^.]+$/, '');
+const el = (tag, text, cls) => Object.assign(document.createElement(tag), { textContent: text || '', className: cls || '' });
+
+let database;
+
+function openDatabase() {
+  return new Promise((resolve, reject) => {
+    if (database) return resolve(database);
+    const request = indexedDB.open('blog-database', 1);
+    request.onupgradeneeded = () => {
+      const db = request.result;
+      if (!db.objectStoreNames.contains('posts')) db.createObjectStore('posts', { keyPath: 'name' });
+    };
+    request.onsuccess = () => {
+      database = request.result;
+      resolve(database);
+    };
+    request.onerror = () => reject(request.error);
+  });
+}
+
+async function listPosts() {
+  const db = await openDatabase();
+  return new Promise((resolve, reject) => {
+    const request = db.transaction('posts', 'readonly').objectStore('posts').getAll();
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = () => reject(request.error);
+  });
+}
+
+async function getPost(name) {
+  const db = await openDatabase();
+  return new Promise((resolve, reject) => {
+    const request = db.transaction('posts', 'readonly').objectStore('posts').get(name);
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = () => reject(request.error);
+  });
+}
+
+async function savePost(post) {
+  const db = await openDatabase();
+  return new Promise((resolve, reject) => {
+    const request = db.transaction('posts', 'readwrite').objectStore('posts').put(post);
+    request.onsuccess = () => resolve();
+    request.onerror = () => reject(request.error);
+  });
+}
+
+const SAMPLES = {
+  'Welcome to my blog.txt': 'Hello, and welcome.\n\nThis is a sample post. Upload a text file and its name becomes the title, while its contents become the post.',
+  'A slow Sunday morning.txt': 'I woke up without an alarm, made filter coffee and read by the window.\n\nNothing much happened, and that was the best part.',
+  'Five habits for better reading.md': '- Read a few pages every day\n- Keep your phone in another room\n- Note down lines you like\n- Drop books you do not enjoy\n- Talk about what you read'
+};
+
+async function enter(admin) {
+  $('loginMsg').textContent = '';
+  if (admin && !saved && ($('user').value.trim() !== 'admin' || $('pass').value !== 'admin')) return $('loginMsg').textContent = 'Wrong username or password.';
+  sessionStorage.setItem('blog', JSON.stringify({ admin }));
+  $('login').hidden = true;
+  $('app').hidden = false;
+  $('uploadBtn').hidden = !admin;
+  $('uploadHint').hidden = admin;
+  showHome();
+}
+
+async function showHome() {
+  $('view').replaceChildren(el('p', 'Loading posts…', 'dim'));
+  let files = [];
+  try {
+    files = await listPosts();
+  } catch {
+    $('view').replaceChildren(el('p', 'Could not open the local database.'));
+    return;
+  }
+  if (!files.length) files = Object.keys(SAMPLES).map(name => ({ name }));
+  $('view').replaceChildren(...files.map(f => {
+    const b = el('button', titleOf(f.name), 'post');
+    b.append(el('small', '  ' + f.name.split('.').pop()));
+    b.onclick = () => showPost(f.name);
+    return b;
+  }));
+}
+
+async function showPost(name) {
+  $('status').textContent = '';
+  $('view').replaceChildren(el('p', 'Loading…', 'dim'));
+  let blob;
+  if (SAMPLES[name]) {
+    blob = new Blob([SAMPLES[name]], { type: 'text/plain' });
+  } else {
+    const post = await getPost(name);
+    if (!post) return $('view').replaceChildren(el('p', 'Could not open this post.'));
+    blob = post.blob;
+  }
+  const ext = name.split('.').pop().toLowerCase();
+  if (blobUrl) URL.revokeObjectURL(blobUrl);
+  blobUrl = URL.createObjectURL(ext === 'pdf' ? new Blob([blob], { type: 'application/pdf' }) : blob);
+  const link = el('a', 'Download ' + name);
+  link.href = blobUrl; link.download = name;
+  let body;
+  if (ext === 'md') {
+    body = el('article');
+    body.innerHTML = DOMPurify.sanitize(marked.parse(await blob.text()));
+  } else if (['txt', 'csv', 'json', 'log', 'py', 'js', 'html', 'css'].includes(ext)) {
+    body = el('article', await blob.text(), 'text');
+  } else if (ext === 'pdf') {
+    body = el('iframe'); body.src = blobUrl; body.title = name;
+  } else if (['png', 'jpg', 'jpeg', 'gif', 'webp'].includes(ext)) {
+    body = el('img'); body.src = blobUrl; body.alt = titleOf(name);
+  } else body = el('p', 'This file type can’t be previewed.');
+  const foot = el('p'); foot.append(link);
+  $('view').replaceChildren(el('h1', titleOf(name)), body, foot);
+}
+
+function setTheme(name) {
+  document.documentElement.dataset.theme = name;
+  try { localStorage.setItem('theme', name); } catch {}
+  document.querySelectorAll('[data-set]').forEach(b => b.setAttribute('aria-pressed', b.dataset.set === name));
+}
+document.querySelectorAll('[data-set]').forEach(b => b.onclick = () => setTheme(b.dataset.set));
+setTheme(localStorage.getItem('theme') || '');
+document.querySelectorAll('.dummy').forEach(b => b.onclick = () => { $('menu').open = false; $('status').textContent = b.textContent + ' is coming soon.'; });
+$('uploadBtn').onkeydown = e => { if (e.key === 'Enter') $('file').click(); };
+
+$('file').onchange = async e => {
+  $('menu').open = false;
+  const done = [], failed = [];
+  for (const file of [...e.target.files]) {
+    if (file.size > 25e6) { failed.push(file.name + ' (over 25 MB)'); continue; }
+    $('status').textContent = 'Saving ' + file.name + '…';
+    try {
+      const existing = await getPost(file.name);
+      if (existing && !confirm(file.name + ' already exists. Replace it?')) continue;
+      await savePost({ name: file.name, type: file.type, blob: file });
+      done.push(file.name);
+    } catch { failed.push(file.name); }
+  }
+  e.target.value = '';
+  await showHome();
+  $('status').textContent = (done.length ? 'Saved: ' + done.join(', ') + '. ' : '') + (failed.length ? 'Failed: ' + failed.join(', ') : '');
+};
+
+$('loginBtn').onclick = () => enter(true);
+$('pass').onkeydown = e => { if (e.key === 'Enter') enter(true); };
+$('guestBtn').onclick = () => enter(false);
+$('home').onclick = $('homeBtn').onclick = () => { $('status').textContent = ''; showHome(); };
+$('logout').onclick = () => { sessionStorage.removeItem('blog'); location.reload(); };
+
+let saved = JSON.parse(sessionStorage.getItem('blog') || 'null');
+if (saved) { enter(saved.admin).finally(() => saved = null); } else saved = null;
+</script>
+</body>
+</html>
