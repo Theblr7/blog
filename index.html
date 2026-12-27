@@ -205,7 +205,12 @@ async function enter(admin) {
   $('login').hidden = true;
   $('app').hidden = false;
   $('uploadBtn').hidden = false;
-  $('uploadHint').hidden = true;
+  if (admin) {
+    $('uploadHint').hidden = true;
+  } else {
+    $('uploadHint').textContent = 'Browser-only mode: uploads stay on this device.';
+    $('uploadHint').hidden = false;
+  }
   showHome();
 }
 
@@ -301,8 +306,11 @@ fetch('/api/session')
     if (session && session.admin) {
       saved = true;
       enter(true).finally(() => { saved = false; });
+    } else if (!session) {
+      enter(false);
     }
-  });
+  })
+  .catch(() => enter(false));
 </script>
 </body>
 </html>
